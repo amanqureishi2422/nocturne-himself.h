@@ -9,7 +9,7 @@
 
 'use strict';
 
-const SHELL_CACHE = 'nocturne-shell-v8';
+const SHELL_CACHE = 'nocturne-shell-v9';
 const VIDEO_CACHE = 'nocturne-videos-v1';
 
 const APP_SHELL_URLS = [

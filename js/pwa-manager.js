@@ -17,6 +17,8 @@
   var INSTALLED_KEY = 'nocturne_pwa_installed';
   var FRESH_INSTALL_KEY = 'nocturne_pwa_fresh_install';
   var DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+  var MIN_PREP_MS = 1000; // Minimum 1s preparation screen to avoid abrupt flash
+  var PREP_TIMEOUT_MS = 20000; // 20s timeout before showing manual fallback
 
   var _deferredPrompt = null;
   var _registration = null;
@@ -24,6 +26,12 @@
   var _updateDeferredThisLaunch = false;
   var _reloadTriggered = false;
   var _playbackListenersAttached = false;
+  var _installPromptInFlight = false;
+  var _prepActive = false;
+  var _prepStartedAt = 0;
+  var _prepIntervalId = null;
+  var _prepMinTimerId = null;
+  var _prepTimeoutId = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -141,12 +149,19 @@
 
   /* ── Native Prompt Trigger ──────────────────────────────────────────── */
   function triggerNativeInstall(fallbackNoteEl, onDone) {
+    if (_installPromptInFlight) return false;
     if (_deferredPrompt && typeof _deferredPrompt.prompt === 'function') {
+      _installPromptInFlight = true;
       var promptEvent = _deferredPrompt;
       _deferredPrompt = null;
-      promptEvent.prompt();
+      try {
+        promptEvent.prompt();
+      } catch (err) {
+        _installPromptInFlight = false;
+      }
       if (promptEvent.userChoice && typeof promptEvent.userChoice.then === 'function') {
         promptEvent.userChoice.then(function (choice) {
+          _installPromptInFlight = false;
           if (choice && choice.outcome === 'accepted') {
             try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
           } else {
@@ -154,22 +169,70 @@
           }
           if (typeof onDone === 'function') onDone(choice);
         }).catch(function () {
+          _installPromptInFlight = false;
           if (typeof onDone === 'function') onDone(null);
         });
-      } else if (typeof onDone === 'function') {
-        onDone(null);
+      } else {
+        _installPromptInFlight = false;
+        if (typeof onDone === 'function') onDone(null);
       }
       return true;
     }
 
     if (fallbackNoteEl) {
       fallbackNoteEl.hidden = false;
-      fallbackNoteEl.textContent = "Tap your browser's Share or Menu icon, then choose 'Add to Home Screen' or 'Install app'.";
+      fallbackNoteEl.textContent = "Automatic install isn't available in this browser. Tap your browser's Share or Menu icon, then choose 'Add to Home Screen' or 'Install app'.";
     }
     return false;
   }
 
   /* ── Install Popup & Pre-Login Install Screen ───────────────────────── */
+  function cleanupInstallPrep() {
+    _prepActive = false;
+    if (_prepIntervalId) {
+      clearInterval(_prepIntervalId);
+      _prepIntervalId = null;
+    }
+    if (_prepMinTimerId) {
+      clearTimeout(_prepMinTimerId);
+      _prepMinTimerId = null;
+    }
+    if (_prepTimeoutId) {
+      clearTimeout(_prepTimeoutId);
+      _prepTimeoutId = null;
+    }
+  }
+
+  function revealInstallReadyButton() {
+    var prepStatus = $('pwa-prep-status');
+    var gateBtn = $('pwa-gate-install-btn');
+    var noteEl = $('pwa-gate-note');
+    cleanupInstallPrep();
+    if (prepStatus) prepStatus.hidden = true;
+    if (noteEl) noteEl.hidden = true;
+    if (gateBtn && _deferredPrompt) {
+      gateBtn.hidden = false;
+      gateBtn.disabled = false;
+    }
+  }
+
+  function scheduleInstallReady() {
+    if (!_prepActive || !_deferredPrompt) return;
+    if (_prepMinTimerId) return;
+    var elapsed = Date.now() - _prepStartedAt;
+    var remaining = Math.max(0, MIN_PREP_MS - elapsed);
+    if (remaining === 0) {
+      revealInstallReadyButton();
+    } else {
+      _prepMinTimerId = setTimeout(function () {
+        _prepMinTimerId = null;
+        if (_prepActive && _deferredPrompt) {
+          revealInstallReadyButton();
+        }
+      }, remaining);
+    }
+  }
+
   function hideInstallPopup() {
     var popup = $('pwa-install-popup');
     if (popup) popup.hidden = true;
@@ -190,7 +253,15 @@
   }
 
   function showPreLoginInstallGate(onContinueToLogin) {
+    if (isStandalonePwa()) {
+      if (typeof onContinueToLogin === 'function') onContinueToLogin();
+      return;
+    }
+
     var gate = $('pwa-install-gate');
+    var prepStatus = $('pwa-prep-status');
+    var prepText = $('pwa-prep-text');
+    var prepTimer = $('pwa-prep-timer');
     var gateBtn = $('pwa-gate-install-btn');
     var continueBtn = $('pwa-gate-continue-btn');
     var noteEl = $('pwa-gate-note');
@@ -199,16 +270,56 @@
       return;
     }
 
+    cleanupInstallPrep();
     gate.hidden = false;
     gate.removeAttribute('aria-hidden');
+
+    if (gateBtn) gateBtn.hidden = true;
+    if (noteEl) {
+      noteEl.hidden = true;
+      noteEl.textContent = '';
+    }
+    if (prepStatus) prepStatus.hidden = false;
+    if (prepText) prepText.textContent = 'Preparing your installation...';
+    if (prepTimer) prepTimer.textContent = '0s';
+
+    _prepStartedAt = Date.now();
+    _prepActive = true;
+
+    _prepIntervalId = setInterval(function () {
+      if (!_prepActive) return;
+      var secs = Math.floor((Date.now() - _prepStartedAt) / 1000);
+      if (prepTimer) prepTimer.textContent = secs + 's';
+    }, 250);
+
+    _prepTimeoutId = setTimeout(function () {
+      if (!_prepActive || _deferredPrompt) return;
+      cleanupInstallPrep();
+      if (prepStatus) prepStatus.hidden = true;
+      if (gateBtn) gateBtn.hidden = true;
+      if (noteEl) {
+        noteEl.hidden = false;
+        noteEl.textContent = "Automatic install isn't available in this browser. Tap your browser's Share or Menu icon (⋮), then choose 'Add to Home Screen' or 'Install app'.";
+      }
+    }, PREP_TIMEOUT_MS);
+
+    if (_deferredPrompt) {
+      scheduleInstallReady();
+    }
 
     if (gateBtn && !gateBtn.dataset.bound) {
       gateBtn.dataset.bound = '1';
       gateBtn.addEventListener('click', function () {
+        if (!_deferredPrompt || _installPromptInFlight) return;
+        gateBtn.disabled = true;
         triggerNativeInstall(noteEl, function (choice) {
-          if (choice && choice.outcome === 'accepted' && noteEl) {
-            noteEl.hidden = false;
-            noteEl.textContent = 'Nocturne is installing. Open it from your home screen once ready.';
+          gateBtn.disabled = false;
+          if (choice && choice.outcome === 'accepted') {
+            gateBtn.hidden = true;
+            if (noteEl) {
+              noteEl.hidden = false;
+              noteEl.textContent = 'Nocturne is installing. Open it from your home screen once ready.';
+            }
           }
         });
       });
@@ -217,6 +328,7 @@
     if (continueBtn && !continueBtn.dataset.bound) {
       continueBtn.dataset.bound = '1';
       continueBtn.addEventListener('click', function () {
+        cleanupInstallPrep();
         gate.hidden = true;
         gate.setAttribute('aria-hidden', 'true');
         if (typeof onContinueToLogin === 'function') onContinueToLogin();
@@ -233,11 +345,17 @@
       window.addEventListener('beforeinstallprompt', function (e) {
         e.preventDefault();
         _deferredPrompt = e;
-        maybeShowInstallPopup();
+        if (_prepActive) {
+          scheduleInstallReady();
+        } else {
+          maybeShowInstallPopup();
+        }
       });
 
       window.addEventListener('appinstalled', function () {
         _deferredPrompt = null;
+        _installPromptInFlight = false;
+        cleanupInstallPrep();
         try {
           localStorage.setItem(INSTALLED_KEY, '1');
           // Mark fresh install ONLY from browser install flow, never inside an existing standalone PWA
@@ -246,7 +364,19 @@
           }
         } catch (e) {}
         hideInstallPopup();
+        var gate = $('pwa-install-gate');
+        var prepStatus = $('pwa-prep-status');
+        var gateBtn = $('pwa-gate-install-btn');
+        var noteGateEl = $('pwa-gate-note');
+        if (prepStatus) prepStatus.hidden = true;
+        if (gateBtn) gateBtn.hidden = true;
+        if (gate && !gate.hidden && noteGateEl) {
+          noteGateEl.hidden = false;
+          noteGateEl.textContent = 'Nocturne has been installed. Open it from your home screen.';
+        }
       });
+
+      window.addEventListener('pagehide', cleanupInstallPrep);
     }
 
     if (installBtn) {

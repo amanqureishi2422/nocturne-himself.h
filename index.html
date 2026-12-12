@@ -50,8 +50,13 @@
         Add Nocturne to your home screen for offline listening, saved videos, and a private app experience.
       </p>
 
+      <div class="pwa-prep-status" id="pwa-prep-status" aria-live="polite">
+        <span class="pwa-prep-text" id="pwa-prep-text">Preparing your installation...</span>
+        <span class="pwa-prep-timer" id="pwa-prep-timer">0s</span>
+      </div>
+
       <div class="pwa-gate-actions">
-        <button class="auth-submit" id="pwa-gate-install-btn" type="button">
+        <button class="auth-submit" id="pwa-gate-install-btn" type="button" hidden>
           <span>Install Nocturne</span>
           <span class="enter-arrow" aria-hidden="true">↗</span>
         </button>
