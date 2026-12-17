@@ -1824,6 +1824,18 @@
     initCollectionCards();
     initShayariSection();
     initNavigation();
+
+    var heroExploreBtn = document.getElementById('hero-explore-btn');
+    if (heroExploreBtn) {
+      heroExploreBtn.addEventListener('click', function () {
+        var feelSection = document.querySelector('#feel');
+        if (feelSection) {
+          feelSection.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+          });
+        }
+      });
+    }
   }
 
   if (document.readyState === 'loading') {

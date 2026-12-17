@@ -9,9 +9,13 @@
 
 'use strict';
 
+const redis = require('../_lib/redis');
 const security = require('../_lib/security');
 const emailjs = require('../_lib/emailjs');
 const offlineTicket = require('../_lib/offline-ticket');
+
+const MAX_PASSWORD_ATTEMPTS = 10;
+const PASSWORD_WINDOW_SECONDS = 15 * 60;
 
 module.exports = async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -27,7 +31,14 @@ module.exports = async function handler(req, res) {
     const entered = typeof body.password === 'string' ? body.password.trim() : '';
     const timezone = typeof body.timezone === 'string' ? body.timezone.trim() : 'Asia/Kolkata';
 
-    const userPassword = (process.env.NOCTURNE_USER_PASSWORD || '2208').trim();
+    if (!entered || entered.length > 128) {
+      return security.sendJson(res, 400, { ok: false, error: "That doesn't seem right." });
+    }
+
+    const userPassword = (process.env.NOCTURNE_USER_PASSWORD || '').trim();
+    if (!userPassword) {
+      return security.sendJson(res, 500, { error: 'Authentication service is not configured.' });
+    }
 
     // Require an existing verified session (from Email OTP or Bravo 6 identity bypass)
     const session = await security.getSessionFromRequest(req);
@@ -38,14 +49,37 @@ module.exports = async function handler(req, res) {
       });
     }
 
+    const clientIp = security.getClientIp(req);
+    const sessRlKey = `nocturne:pw_rl_sess:${session.id}`;
+    const ipRlKey = `nocturne:pw_rl_ip:${clientIp}`;
+    const [sessFailCount, ipFailCount] = await Promise.all([
+      redis.cmd(['GET', sessRlKey]).then((v) => Number(v) || 0).catch(() => 0),
+      redis.cmd(['GET', ipRlKey]).then((v) => Number(v) || 0).catch(() => 0)
+    ]);
+
+    if (sessFailCount >= MAX_PASSWORD_ATTEMPTS || ipFailCount >= MAX_PASSWORD_ATTEMPTS) {
+      const retryTtl = await redis.ttl(sessRlKey).catch(() => PASSWORD_WINDOW_SECONDS);
+      return security.sendJson(res, 429, {
+        ok: false,
+        error: 'Too many incorrect attempts. Please wait a few minutes and try again.',
+        retryAfterSeconds: retryTtl > 0 ? retryTtl : PASSWORD_WINDOW_SECONDS
+      });
+    }
+
     // 2208 password is ALWAYS required for both normal users and Bravo 6 owner
     if (!security.timingSafeEqualString(entered, userPassword)) {
+      await Promise.all([
+        redis.incrWithExpiry(sessRlKey, PASSWORD_WINDOW_SECONDS).catch(() => {}),
+        redis.incrWithExpiry(ipRlKey, PASSWORD_WINDOW_SECONDS).catch(() => {})
+      ]);
       return security.sendJson(res, 401, {
         ok: false,
         specialHint: entered === '1008',
         error: "That doesn't seem right."
       });
     }
+
+    await redis.del(sessRlKey).catch(() => {});
 
     // Renew 400-day PWA TTL & cookie ONLY after successful password validation
     const headers = {};

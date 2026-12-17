@@ -35,6 +35,9 @@ module.exports = async function handler(req, res) {
   try {
     const body = await security.readJsonBody(req);
     const rawInput = typeof body.email === 'string' ? body.email.trim() : '';
+    if (!rawInput || rawInput.length > 254) {
+      return security.sendJson(res, 400, { error: 'Please enter a valid email address.' });
+    }
     const ownerCode = (process.env.NOCTURNE_OWNER_CODE || '').trim();
 
     // Bravo 6 bypasses ONLY email/OTP verification; 2208 password is still required

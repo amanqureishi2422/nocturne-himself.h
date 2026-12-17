@@ -84,8 +84,7 @@ async function sendViaEmailJs(templateId, templateParams) {
   });
 
   if (!res.ok) {
-    const errText = await res.text().catch(() => '');
-    throw new Error(`EmailJS delivery failed (${res.status}): ${errText.slice(0, 180)}`);
+    throw new Error(`EmailJS delivery failed (${res.status}).`);
   }
 }
 

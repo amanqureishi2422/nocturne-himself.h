@@ -5,6 +5,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const net = require('net');
 const redis = require('./redis');
 
 const SESSION_COOKIE_NAME = 'nocturne_sid';
@@ -29,15 +30,17 @@ function isSecureRequest(req) {
 
 function getClientIp(req) {
   if (!req || !req.headers) return 'unknown';
+  let raw = '';
   const xff = req.headers['x-forwarded-for'];
   if (typeof xff === 'string' && xff.trim()) {
-    return xff.split(',')[0].trim();
+    raw = xff.split(',')[0].trim();
+  } else if (typeof req.headers['x-real-ip'] === 'string' && req.headers['x-real-ip'].trim()) {
+    raw = req.headers['x-real-ip'].trim();
+  } else if (req.socket && req.socket.remoteAddress) {
+    raw = String(req.socket.remoteAddress).trim();
   }
-  const xReal = req.headers['x-real-ip'];
-  if (typeof xReal === 'string' && xReal.trim()) {
-    return xReal.trim();
-  }
-  return (req.socket && req.socket.remoteAddress) || 'unknown';
+  if (net.isIP(raw)) return raw;
+  return 'unknown';
 }
 
 function parseCookies(req) {
@@ -175,15 +178,26 @@ function isOriginAllowed(req) {
   if (!req || !req.headers) return true;
   const method = String(req.method || 'GET').toUpperCase();
   if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
-  const originHeader = req.headers.origin;
-  if (!originHeader || typeof originHeader !== 'string') return true;
   const reqHost = getValidatedRequestHost(req);
-  if (!reqHost) return false;
-  try {
-    return new URL(originHeader).host.toLowerCase() === reqHost;
-  } catch (e) {
-    return false;
+  const originHeader = req.headers.origin;
+  if (typeof originHeader === 'string' && originHeader.trim()) {
+    if (!reqHost) return false;
+    try {
+      return new URL(originHeader).host.toLowerCase() === reqHost;
+    } catch (e) {
+      return false;
+    }
   }
+  const refererHeader = req.headers.referer;
+  if (typeof refererHeader === 'string' && refererHeader.trim()) {
+    if (!reqHost) return false;
+    try {
+      return new URL(refererHeader).host.toLowerCase() === reqHost;
+    } catch (e) {
+      return false;
+    }
+  }
+  return true;
 }
 
 function getContextFromRequest(req) {
@@ -266,7 +280,10 @@ function sendJson(res, statusCode, payload, extraHeaders) {
   const headers = Object.assign(
     {
       'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store, no-cache, must-revalidate'
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin'
     },
     extraHeaders || {}
   );

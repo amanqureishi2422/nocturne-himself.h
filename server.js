@@ -90,8 +90,19 @@ function createServer(port) {
       return;
     }
 
-    // Never serve .env or private files as static assets
-    if (pathname.includes('/.env') || pathname.startsWith('/.git')) {
+    // Never serve .env, git metadata, server source, or internal scratch files as static assets
+    const lowerPath = pathname.toLowerCase();
+    if (
+      lowerPath.includes('/.env') ||
+      lowerPath.startsWith('/.git') ||
+      lowerPath.startsWith('/scratch/') ||
+      lowerPath === '/server.js' ||
+      lowerPath === '/package.json' ||
+      lowerPath === '/package-lock.json' ||
+      lowerPath === '/vercel.json' ||
+      lowerPath === '/.vercelignore' ||
+      lowerPath === '/dua.txt'
+    ) {
       res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
       res.end('403 Forbidden');
       return;
@@ -237,7 +248,10 @@ function serveFile(filePath, stats, req, res) {
       'Content-Length': chunkSize,
       'Content-Range': `bytes ${start}-${end}/${fileSize}`,
       'Accept-Ranges': 'bytes',
-      'Cache-Control': 'no-cache'
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+      'Referrer-Policy': 'strict-origin-when-cross-origin'
     };
 
     if (isHead) {
@@ -269,7 +283,10 @@ function serveFile(filePath, stats, req, res) {
     'Content-Type': contentType,
     'Content-Length': fileSize,
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'no-cache'
+    'Cache-Control': 'no-cache',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'strict-origin-when-cross-origin'
   };
 
   if (isHead) {

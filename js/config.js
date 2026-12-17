@@ -3,13 +3,6 @@
  * 
  * Project Name: NOCTURNE (Eternity)
  * Theme: Midnight Romance
- * 
- * This file centralizes configuration for:
- * 1. Future EmailJS tracking configuration (pending setup)
- * 2. Mood options and future Quran recitation video mappings
- * 3. Future audio collections (Songs, Voice Notes, Sleep-time recordings)
- * 
- * Safe by design: missing credentials or media will never break the website.
  */
 
 (function (root, factory) {
@@ -23,20 +16,7 @@
 
   return {
     // =========================================================================
-    // 1. EMAILJS CONFIGURATION — PENDING CONFIGURATION
-    // Fill these with your EmailJS credentials once your account is ready.
-    // See README.md for step-by-step instructions.
-    // =========================================================================
-    emailjs: {
-      publicKey: "",    // e.g. "AbCdEfGhIjKlMnOpQ"
-      serviceId: "",    // e.g. "service_nocturne"
-      templateId: "",   // e.g. "template_entry_event"
-      // Rate limiting to avoid duplicate submissions (in milliseconds)
-      debounceMs: 1500
-    },
-
-    // =========================================================================
-    // 2. PROJECT METADATA 
+    // 1. PROJECT METADATA
     // =========================================================================
     project: {
       name: "NOCTURNE",
@@ -210,7 +190,7 @@
     // Add new supplications here; list & detail view scale automatically.
     // =========================================================================
     supplications: {
-      folder: "supplications/",
+      folder: "Supplications/",
       items: [
         {
           id: "dua-world-hereafter",
@@ -229,164 +209,276 @@
         {
           id: "dua-distressed",
           title: "When You Feel Distressed",
-          subtitle: "A supplication taught by the Prophet ﷺ",
-          transliteration: "Ya Hayyu Ya Qayyum, bi rahmatika astaghith.",
-          meaning: "O Ever-Living, O Sustainer, by Your mercy I seek help.",
+          subtitle: "Ya Hayyu Ya Qayyum, bi rahmatika astaghith.",
+          reference: "Sunan Abi Dawud 5090",
+          category: "relief",
+          compactArtwork: true,
+          file: "Ya Hayyu.png",
+          translation: "O Ever-Living, O Sustainer, by Your mercy I seek help.",
+          note: "When you feel distressed — a supplication taught by the Prophet ﷺ.",
           source: "Sunan Abi Dawud 5090."
         },
         {
           id: "dua-ease-task",
           title: "When You Need Ease in a Difficult Task",
           subtitle: "Dua of Musa (AS) — Quran 20:25–28",
-          transliteration: "Rabbi 'shrah li sadri, wa yassir li amri, wahlul 'uqdatan min lisani, yafqahu qawli.",
-          meaning: "My Lord, expand my chest, ease my task, untie the knot from my tongue, so that they may understand my speech.",
+          reference: "Surah Taha, 20:25–28",
+          category: "relief",
+          compactArtwork: true,
+          file: "Rabbi.png",
+          translation: "My Lord, expand my chest, ease my task, untie the knot from my tongue, so that they may understand my speech.",
+          note: "When you need ease in a difficult task (Dua of Musa (AS) — Quran 20:25–28).",
           source: "Quran, Surah Taha 20:25–28."
         },
         {
-          id: "dua-wellbeing",
-          title: "For Protection & Well-being",
-          subtitle: "A supplication for well-being",
-          transliteration: "Allahumma inni as'alukal-afiyah.",
-          meaning: "O Allah, I ask You for well-being and safety.",
-          source: "Sunan Abi Dawud 5074 — part of a longer supplication."
+          id: "dua-baqarah-286",
+          title: "For Forgiveness, Mercy, Ease & Protection",
+          reference: "Surah Al-Baqarah, 2:286",
+          category: "forgiveness",
+          file: "Seeks Allah's forgiveness, mercy, ease in difficulties and protection.png",
+          translation: "Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people."
         },
         {
-          id: "dua-debt-difficulty",
-          title: "When You Are in Debt or Financial Difficulty",
-          subtitle: "Seeking protection from debt",
-          transliteration: "Allahumma inni a'udhu bika minal-hammi wal-hazan, wa a'udhu bika minal-'ajzi wal-kasal, wa a'udhu bika minal-jubni wal-bukhl, wa a'udhu bika min ghalabatid-dayni wa qahrir-rijal.",
-          meaning: "O Allah, I seek refuge in You from worry and grief, helplessness and laziness, cowardice and miserliness, and from being overwhelmed by debt and overpowered by people.",
-          source: "Sunan Abi Dawud 1555."
+          id: "dua-baqarah-285-286",
+          title: "Protection and Blessing",
+          reference: "Surah Al-Baqarah, 2:285–286",
+          category: "protection",
+          showBismillah: true,
+          pages: [
+            {
+              label: "Ayah 285",
+              verseNumber: "285",
+              file: "Surah Baqarah 285.png",
+              mobileFile: "Surah Baqarah 285-mobile.png",
+              translation: "The Messenger \u02F9firmly\u02FA believes in what has been revealed to him from his Lord, and so do the believers. They \u02F9all\u02FA believe in Allah, His angels, His Books, and His messengers. \u02F9They proclaim,\u02FA \u201CWe make no distinction between any of His messengers.\u201D And they say, \u201CWe hear and obey. \u02F9We seek\u02FA Your forgiveness, our Lord! And to You \u02F9alone\u02FA is the final return.\u201D"
+            },
+            {
+              label: "Ayah 286",
+              verseNumber: "286",
+              file: "Surah Baqarah 286.png",
+              mobileFile: "Surah Baqarah 286-mobile.png",
+              translation: "Allah does not require of any soul more than what it can afford. All good will be for its own benefit, and all evil will be to its own loss. \u02F9The believers pray,\u02FA \u201COur Lord! Do not punish us if we forget or make a mistake. Our Lord! Do not place a burden on us like the one you placed on those before us. Our Lord! Do not burden us with what we cannot bear. Pardon us, forgive us, and have mercy on us. You are our \u02F9only\u02FA Guardian. So grant us victory over the disbelieving people.\u201D"
+            }
+          ],
+          source: "Quran, Surah Al-Baqarah 2:285–286."
         },
         {
-          id: "dua-healing",
-          title: "When Someone Is Ill or in Pain",
-          subtitle: "Prophetic supplication for healing",
-          transliteration: "Allahumma Rabban-nas, adhhib al-ba's, ishfi Antash-Shafi, la shifa'a illa shifa'uk, shifa'an la yughadiru saqama.",
-          meaning: "O Allah, Lord of mankind, remove the affliction and heal. You are the Healer. There is no healing except Your healing, a healing that leaves no illness behind.",
-          source: "Sahih al-Bukhari 5743; Sahih Muslim 2191."
+          id: "dua-surah-nas",
+          title: "Surah An-Naas",
+          reference: "Surah An-Naas, 114:1–6",
+          category: "protection",
+          showBismillah: true,
+          file: "Surah Nas.png",
+          translations: [
+            {
+              label: "1",
+              text: "Say, \u02F9O Prophet,\u02FA \u201CI seek refuge in the Lord of humankind,"
+            },
+            {
+              label: "2",
+              text: "the Master of humankind,"
+            },
+            {
+              label: "3",
+              text: "the God of humankind,"
+            },
+            {
+              label: "4",
+              text: "from the evil of the lurking whisperer\u2014"
+            },
+            {
+              label: "5",
+              text: "who whispers into the hearts of humankind\u2014"
+            },
+            {
+              label: "6",
+              text: "from among jinn and humankind.\u201D"
+            }
+          ],
+          source: "Quran, Surah An-Naas 114:1–6."
         },
         {
-          id: "dua-forgiveness",
-          title: "When You Want Allah to Forgive You",
-          subtitle: "Dua for forgiveness",
-          transliteration: "Allahumma innaka 'afuwwun tuhibbul-'afwa fa'fu 'anni.",
-          meaning: "O Allah, You are Pardoning and You love to pardon, so pardon me.",
-          source: "Jami' at-Tirmidhi 3513 — Hasan Sahih."
+          id: "dua-surah-ikhlas",
+          title: "Surah Al-Ikhlas",
+          reference: "Surah Al-Ikhlas, 112:1–4",
+          category: "protection",
+          showBismillah: true,
+          file: "Surah Ikhlas.png",
+          translations: [
+            {
+              label: "1",
+              text: "Say, \u02F9O Prophet,\u02FA \u201CHe is Allah\u2014One \u02F9and Indivisible\u02FA;"
+            },
+            {
+              label: "2",
+              text: "Allah\u2014the Sustainer \u02F9needed by all\u02FA."
+            },
+            {
+              label: "3",
+              text: "He has never had offspring, nor was He born."
+            },
+            {
+              label: "4",
+              text: "And there is none comparable to Him.\u201D"
+            }
+          ],
+          source: "Quran, Surah Al-Ikhlas 112:1–4."
         },
         {
-          id: "dua-angry",
-          title: "When You Feel Angry",
-          subtitle: "Seeking refuge from Shaytan",
-          transliteration: "A'udhu billahi minash-shaytanir-rajim.",
-          meaning: "I seek refuge in Allah from Satan, the accursed.",
-          source: "Sahih al-Bukhari 3282.",
-          note: "The Prophet ﷺ instructed that this be said when a man became angry."
+          id: "dua-surah-kafirun",
+          title: "Surah Al-Kafirun",
+          reference: "Surah Al-Kafirun, 109:1–6",
+          category: "protection",
+          showBismillah: true,
+          file: "Surah Kafirun.png",
+          translations: [
+            {
+              label: "1",
+              text: "Say, \u02F9O Prophet,\u02FA \u201CO you disbelievers!"
+            },
+            {
+              label: "2",
+              text: "I do not worship what you worship,"
+            },
+            {
+              label: "3",
+              text: "nor do you worship what I worship."
+            },
+            {
+              label: "4",
+              text: "I will never worship what you worship,"
+            },
+            {
+              label: "5",
+              text: "nor will you ever worship what I worship."
+            },
+            {
+              label: "6",
+              text: "You have your way, and I have my Way.\u201D"
+            }
+          ],
+          source: "Quran, Surah Al-Kafirun 109:1–6."
         },
         {
-          id: "dua-faith",
-          title: "When You Fear for Your Faith",
-          subtitle: "Dua of the believers — Quran 60:4",
-          transliteration: "Rabbana alayka tawakkalna wa ilayka anabna wa ilaykal-masir.",
-          meaning: "Our Lord, upon You we have relied, to You we have turned, and to You is the final return.",
-          source: "Quran, Surah Al-Mumtahanah 60:4."
+          id: "dua-surah-falaq",
+          title: "Surah Al-Falaq",
+          reference: "Surah Al-Falaq, 113:1–5",
+          category: "protection",
+          showBismillah: true,
+          file: "Surah Falaq.png",
+          translations: [
+            {
+              label: "1",
+              text: "Say, \u02F9O Prophet,\u02FA \u201CI seek refuge in the Lord of the daybreak"
+            },
+            {
+              label: "2",
+              text: "from the evil of whatever He has created,"
+            },
+            {
+              label: "3",
+              text: "and from the evil of the night when it grows dark,"
+            },
+            {
+              label: "4",
+              text: "and from the evil of those \u02F9witches casting spells by\u02FA blowing onto knots,"
+            },
+            {
+              label: "5",
+              text: "and from the evil of an envier when they envy.\u201D"
+            }
+          ],
+          source: "Quran, Surah Al-Falaq 113:1–5."
         },
         {
-          id: "dua-day-of-judgment",
-          title: "For the Day of Judgment",
-          subtitle: "Dua for Allah's mercy on the Day of Judgment",
-          transliteration: "Rabbana amanna faghfir lana warhamna wa anta khayrur-rahimin.",
-          meaning: "Our Lord, we have believed, so forgive us and have mercy upon us, and You are the best of those who show mercy.",
-          source: "Quran, Surah Al-Mu'minun 23:109."
+          id: "dua-ayat-al-kursi",
+          title: "Ayat Al Kursi",
+          reference: "Surah Al-Baqarah, 2:255",
+          category: "protection",
+          portraitArtwork: true,
+          file: "ayat kursi.png",
+          translation: "Allah! There is no god \u02F9worthy of worship\u02FA except Him, the Ever-Living, All-Sustaining. Neither drowsiness nor sleep overtakes Him. To Him belongs whatever is in the heavens and whatever is on the earth. Who could possibly intercede with Him without His permission? He \u02F9fully\u02FA knows what is ahead of them and what is behind them, but no one can grasp any of His knowledge\u2014except what He wills \u02F9to reveal\u02FA. His Seat encompasses the heavens and the earth, and the preservation of both does not tire Him. For He is the Most High, the Greatest.",
+          source: "Quran, Surah Al-Baqarah 2:255."
         },
         {
-          id: "dua-burden",
-          title: "For Protection from Carrying More Than You Can Bear",
-          subtitle: "Dua at the end of Surah Al-Baqarah",
-          transliteration: "Rabbana wa la tuhammilna ma la taqata lana bih.",
-          meaning: "Our Lord, do not burden us with that which we have no ability to bear.",
-          source: "Quran, Surah Al-Baqarah 2:286."
-        },
-        {
-          id: "dua-evil-within",
-          title: "For Protection from Evil Within Yourself",
-          transliteration: "Allahumma inni a'udhu bika min sharri nafsi.",
-          meaning: "O Allah, I seek refuge in You from the evil within myself.",
-          source: "Sunan Abi Dawud 5067."
-        },
-        {
-          id: "dua-affairs",
-          title: "When You Need Allah to Take Care of Your Affairs",
-          transliteration: "Allahumma rahmataka arju, fala takilni ila nafsi tarfata ayn.",
-          meaning: "O Allah, I hope for Your mercy. Do not leave me to myself even for the blink of an eye.",
-          source: "Sunan Abi Dawud 5090."
-        },
-        {
-          id: "dua-rely-allah",
-          title: "When You Have No One but Allah to Rely Upon",
-          transliteration: "Hasbiyallahu la ilaha illa Huwa.",
-          meaning: "Allah is sufficient for me. There is no deity except Him.",
-          source: "Quran, Surah At-Tawbah 9:129 (portion of the verse)."
-        },
-        {
-          id: "dua-accept-deeds",
+          id: "dua-rabbana-taqabbal",
           title: "When You Want Allah to Accept Your Deeds",
-          transliteration: "Rabbana taqabbal minna innaka Antas-Sami'ul-Alim.",
-          meaning: "Our Lord, accept from us. Indeed, You are the All-Hearing, All-Knowing.",
+          reference: "Surah Al-Baqarah, 2:127",
+          category: "daily",
+          compactArtwork: true,
+          file: "rabbana-taqabbal.png",
+          translation: "Our Lord, accept from us. Indeed, You are the All-Hearing, All-Knowing.",
+          note: "When you want Allah to accept your deeds.",
           source: "Quran, Surah Al-Baqarah 2:127."
         },
         {
-          id: "dua-shaytan-influence",
-          title: "When You Fear Shaytan's Influence",
-          transliteration: "Rabbi a'udhu bika min hamazatish-shayatin.",
-          meaning: "My Lord, I seek refuge in You from the whisperings and incitements of the devils.",
-          source: "Quran, Surah Al-Mu'minun 23:97."
+          id: "dua-firm-guidance",
+          title: "To Remain Firm in Guidance",
+          reference: "Surah Ali 'Imran, 3:8",
+          category: "daily",
+          compactArtwork: true,
+          file: "Surah-Imran.png",
+          translation: "Our Lord, do not let our hearts deviate after You have guided us, and grant us mercy from Yourself. Indeed, You are the Bestower.",
+          note: "A prayer to remain firm in guidance.",
+          source: "Quran, Surah Ali 'Imran 3:8."
         },
         {
-          id: "dua-forgiveness-mercy",
-          title: "For Allah's Forgiveness & Mercy",
-          transliteration: "Rabbana ighfir lana warhamna.",
-          meaning: "Our Lord, forgive us and have mercy upon us.",
-          source: "Quran, Surah Al-Baqarah 2:286."
+          id: "dua-araf-126",
+          title: "For Patience & Steadfastness in Faith",
+          subtitle: "Rabbanaa afrigh 'alaynaa sabran wa tawaffanaa muslimeen.",
+          reference: "Surah Al-A\u2018raf, 7:126",
+          category: "patience",
+          compactArtwork: true,
+          file: "Surah-Ar.png",
+          translation: "Our Lord, pour patience upon us, and let us die as Muslims.",
+          source: "Quran, Surah Al-A\u2018raf 7:126."
         },
         {
-          id: "dua-children-generations",
-          title: "For Your Children & Future Generations",
-          transliteration: "Rabbi ij'alni wa dhurriyyati muqimas-salah.",
-          meaning: "My Lord, make me and my descendants among those who establish prayer.",
-          source: "Quran, Surah Ibrahim 14:40."
+          id: "dua-baqarah-250",
+          title: "For Patience & Firm Footing",
+          subtitle: "Rabbanaa afrigh 'alaynaa sabran wa thabbit aqdaamanaa.",
+          reference: "Surah Al-Baqarah, 2:250",
+          category: "patience",
+          compactArtwork: true,
+          file: "Surah-250.png",
+          translation: "Our Lord, pour patience upon us and make our feet firm.",
+          source: "Quran, Surah Al-Baqarah 2:250."
         },
         {
-          id: "dua-forgiveness-everyone",
-          title: "For Forgiveness for Everyone",
-          transliteration: "Rabbana ighfir li wa liwalidayya wa lil-mu'minin.",
-          meaning: "Our Lord, forgive me, my parents and the believers.",
-          source: "Quran, Surah Ibrahim 14:41."
+          id: "dua-ibrahim-12",
+          title: "For Trust in Allah Through Harm",
+          subtitle: "Wa maa lanaa allaa natawakkala 'alallaahi wa qad hadaanaa subulanaa, wa lanasbiranna 'alaa maa aadhaytumoona, wa 'alallaahi falyatawakkalil-mutawakkiloon.",
+          reference: "Surah Ibrahim, 14:12",
+          category: "patience",
+          compactArtwork: true,
+          file: "14-12.png",
+          translation: "Why should we not put our trust in Allah when He has guided us to our ways? We will surely be patient with the harm you cause us. Let those who trust put their trust in Allah.",
+          source: "Quran, Surah Ibrahim 14:12."
         },
         {
-          id: "dua-leaving-home",
-          title: "When Leaving Your Home",
-          subtitle: "Dua for leaving home",
-          transliteration: "Bismillah, tawakkaltu alallah, la hawla wa la quwwata illa billah.",
-          meaning: "In the name of Allah, I place my trust in Allah. There is no power nor strength except through Allah.",
-          source: "Sunan Abi Dawud 5095; Jami' at-Tirmidhi 3426."
-        },
-        {
-          id: "dua-good-character",
-          title: "When You Want Good Character",
-          subtitle: "Dua for beautiful character",
-          transliteration: "Allahumma ihdini li-ahsanil-akhlaq.",
-          meaning: "O Allah, guide me to the best of character.",
-          source: "Sahih Muslim 771."
-        },
-        {
-          id: "dua-clean-heart",
-          title: "When You Want to Be Free From Envy & Resentment",
-          subtitle: "Dua for a clean heart",
-          transliteration: "Wa la taj'al fi qulubina ghilla.",
-          meaning: "And do not place resentment in our hearts.",
-          source: "Quran, Surah Al-Hashr 59:10."
+          id: "dua-kahf-10",
+          title: "For Mercy & Right Guidance",
+          subtitle: "Rabbanaa aatinaa min ladunka rahmatan wa hayyi\u2019 lanaa min amrinaa rashadaa.",
+          reference: "Surah Al-Kahf, 18:10",
+          category: "patience",
+          compactArtwork: true,
+          file: "18-10.png",
+          translation: "Our Lord, grant us mercy from Yourself and guide us rightly through our situation.",
+          source: "Quran, Surah Al-Kahf 18:10."
         }
+        /*
+        // Placeholder template for future supplications (see dua.txt for removed entries):
+        ,{
+          id: "dua-placeholder",
+          title: "Title / When to read",
+          subtitle: "Optional subtitle or reference",
+          category: "relief", // relief | protection | forgiveness | faith | character | daily
+          transliteration: "Transliterated dua text...",
+          meaning: "English meaning...",
+          source: "Quran / Hadith source...",
+          note: "Optional reflection note..."
+        }
+        */
       ]
     },
 

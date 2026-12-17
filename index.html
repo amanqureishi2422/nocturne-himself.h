@@ -274,7 +274,7 @@
         <a href="#supplications">Supplications</a>
         <a href="#harf-e-dil">Harf-e-Dil</a>
       </nav>
-      <span class="eyebrow">A LITTLE PLACE OF PEACE</span>
+      <span class="eyebrow">YOUR PERSONAL SANCTUARY</span>
     </header>
 
     <main>
@@ -285,8 +285,7 @@
           <h1>For the days you need a little <em>peace.</em></h1>
           <p>A place to pause, listen, and find something gentle waiting for you. Choose what feels right for you today.
           </p>
-          <button class="primary-btn" type="button"
-            onclick="document.querySelector('#feel').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})">
+          <button class="primary-btn" id="hero-explore-btn" type="button">
             Find what you need <span aria-hidden="true">↗</span>
           </button>
         </div>
@@ -516,8 +515,7 @@
             <div class="eyebrow">A little music</div>
             <h2>Songs</h2>
           </div>
-          <p class="section-sub">Songs sung by me, saved here for you. The collection will take shape when the
-            recordings are ready.</p>
+          <p class="section-sub">Songs sung by me, saved here for you.</p>
         </div>
         <article class="feature-card" id="songs-entry-card" tabindex="0" role="button" aria-expanded="false"
           aria-controls="songs-panel" aria-label="Personal songs collection (click to view songs list)">
@@ -543,7 +541,7 @@
         <div class="section-head">
           <div>
             <div class="eyebrow">A familiar voice</div>
-            <h2>Little Voice Notes</h2>
+            <h2>Words From The Heart</h2>
           </div>
           <p class="section-sub">Small pieces of a voice you can come back to whenever you feel like listening.</p>
         </div>
@@ -578,8 +576,8 @@
             <span class="feature-number">COLLECTION 03 · NIGHT</span>
           </div>
           <div>
-            <h3>Let's make tonight a little quieter.</h3>
-            <p>A separate set of voice notes made for sleepless nights.</p>
+            <h3>When Sleep Feels Far Away.</h3>
+            <p>A place to unwind, gather your thoughts, and let the day come to an end. No expectations, no rush — just time for yourself.</p>
             <div class="card-link"><span id="sleep-card-link-text">Open sleep voice notes</span> <span
                 aria-hidden="true">↗</span></div>
           </div>
@@ -664,7 +662,7 @@
             <span class="feature-number">STILLNESS · 3 MIN</span>
           </div>
           <div>
-            <h3>Take three quiet minutes.</h3>
+            <h3>Let Your Mind Rest.</h3>
             <p>Follow a soft breathing circle at your own pace.</p>
             <div class="card-link"><span id="med-card-link-text">Open meditation</span> <span
                 aria-hidden="true">↗</span></div>
@@ -706,10 +704,10 @@
       <section class="section section-anchor" id="bonus" aria-label="Bonus">
         <div class="section-head">
           <div>
-            <div class="eyebrow">And a little more, just because.</div>
+            <div class="eyebrow">Beyond The Everyday.</div>
             <h2>Bonus</h2>
           </div>
-          <p class="section-sub">A quiet space for remembrance, at your own unhurried pace.</p>
+          <p class="section-sub">A space for remembrance, reflection, and connection with Allah, at your own pace.</p>
         </div>
 
         <article class="feature-card" id="bonus-entry-card" tabindex="0" role="button" aria-expanded="false"
@@ -846,7 +844,7 @@
           </div>
         </article>
 
-        <div class="supplications-panel" id="supplications-panel" role="region" aria-label="Supplications list" hidden>
+        <div class="supplications-panel" id="supplications-panel" role="region" aria-label="Supplications" hidden>
           <!-- Introductory Transliteration Notice (shown once per session before Start) -->
           <div id="supplications-intro" class="supplications-view supplications-intro">
             <aside class="supplications-note" aria-label="Note on transliteration">
@@ -876,37 +874,98 @@
             </div>
           </div>
 
-          <!-- List View (shown after Start; detail view expands in place at selected entry) -->
-          <div id="supplications-list-view" class="supplications-view" hidden>
-            <p class="supplications-list-hint">Choose a supplication to read.</p>
-            <div class="supplications-list" id="supplications-list"></div>
-          </div>
+          <!-- 3-Screen Editorial Supplications Journal (shown after Start) -->
+          <div class="sup-app" id="sup-app" hidden>
+            <header class="sup-top">
+              <div class="sup-topline">
+                <div class="sup-brand">NOCTURNE</div>
+                <div class="sup-date">SUPPLICATIONS</div>
+              </div>
+              <h2 class="sup-hero-title" id="sup-hero-title">Words for the heart.</h2>
+              <p class="sup-subtitle" id="sup-hero-subtitle">A quiet place for duas and remembrance.</p>
+            </header>
 
-          <!-- Detail View (moved into the selected entry's position when open) -->
-          <div id="supplications-detail-view" class="supplications-view supplication-detail-view" hidden>
-            <div class="supplication-topbar">
-              <button class="supplication-back-btn" id="supplication-back" type="button">Close</button>
+            <!-- Screen 1: Categories -->
+            <div class="sup-screen is-active" id="sup-screen-categories">
+              <div class="sup-intro">
+                <div class="sup-eyebrow">A MOMENT OF REMEMBRANCE</div>
+                <h3>Find a supplication</h3>
+                <p>Choose a collection and take a moment to pause, reflect and make dua.</p>
+              </div>
+              <div class="sup-category-grid" id="sup-category-grid"></div>
+              <div class="sup-footer">Take your time. There is no rush<span>✦</span></div>
             </div>
 
-            <div class="supplication-detail-head">
-              <p class="supplication-detail-ref" id="supplication-detail-ref"></p>
-              <h3 class="supplication-detail-title" id="supplication-detail-title"></h3>
+            <!-- Screen 2: Category Dua Listing -->
+            <div class="sup-screen" id="sup-screen-list" hidden>
+              <div class="sup-toolbar">
+                <button class="sup-back" id="sup-back-categories" type="button">← Back</button>
+                <div class="sup-section-name" id="sup-category-name"></div>
+              </div>
+              <div class="sup-intro">
+                <div class="sup-eyebrow">THE COLLECTION</div>
+                <h3 id="sup-list-heading">Choose a dua</h3>
+                <p id="sup-list-desc">A small selection for the moments that matter.</p>
+              </div>
+              <div class="sup-dua-list" id="supplications-list"></div>
+              <div class="sup-footer">A collection to return to<span>✦</span></div>
             </div>
 
-            <div class="supplication-artwork-wrap" id="supplication-artwork-wrap">
-              <img class="supplication-artwork" id="supplication-detail-img" src="" alt="" decoding="async" />
-            </div>
+            <!-- Screen 3: Individual Dua Detail -->
+            <div class="sup-screen" id="sup-screen-detail" hidden>
+              <div class="sup-detail-top">
+                <button class="sup-back" id="supplication-back" type="button">← All duas</button>
+                <div class="sup-detail-heading">
+                  <div class="sup-eyebrow" id="supplication-detail-category"></div>
+                  <h3 id="supplication-detail-title"></h3>
+                  <p id="supplication-detail-subtitle" hidden></p>
+                </div>
+              </div>
 
-            <div class="supplication-text-wrap" id="supplication-text-wrap" hidden>
-              <p class="supplication-detail-transliteration" id="supplication-detail-transliteration"></p>
-            </div>
+              <div class="sup-reading">
+                <div class="sup-reference" id="supplication-detail-ref">SUPPLICATION · READING AREA</div>
+                <div class="sup-bismillah-wrap" id="sup-bismillah-wrap" hidden>
+                  <img class="sup-bismillah-img" id="sup-bismillah-img" src="Gen/New%20Gen.png"
+                    alt="Bismillah ir-Rahman ir-Rahim" decoding="async" />
+                  <p class="sup-bismillah-meaning">In the name of Allah, the Most Compassionate, the Most Merciful.</p>
+                </div>
+                <div class="supplication-artwork-wrap" id="supplication-artwork-wrap" hidden>
+                  <img class="supplication-artwork" id="supplication-detail-img" src="" alt="" decoding="async" />
+                </div>
+                <div class="supplication-text-wrap" id="supplication-text-wrap" hidden>
+                  <p class="supplication-detail-transliteration" id="supplication-detail-transliteration"></p>
+                </div>
+                <div class="sup-rule" id="sup-single-rule" aria-hidden="true"></div>
+                <p class="sup-translation" id="supplication-detail-translation"></p>
 
-            <div class="supplication-divider" aria-hidden="true"></div>
-            <p class="supplication-detail-translation" id="supplication-detail-translation"></p>
+                <!-- Swipeable Multi-Ayah Pager (used for long multi-page surahs/passages) -->
+                <div class="sup-pager" id="sup-pager" hidden>
+                  <div class="sup-pager-viewport" id="sup-pager-viewport">
+                    <div class="sup-pager-track" id="sup-pager-track"></div>
+                  </div>
+                  <div class="sup-pager-controls">
+                    <button class="sup-pager-btn" id="sup-pager-prev" type="button" aria-label="Previous ayah">
+                      <span aria-hidden="true">←</span>
+                    </button>
+                    <span class="sup-pager-status" id="sup-pager-status"></span>
+                    <button class="sup-pager-btn" id="sup-pager-next" type="button" aria-label="Next ayah">
+                      <span aria-hidden="true">→</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
 
-            <div class="supplication-detail-meta" id="supplication-detail-meta" hidden>
-              <p class="supplication-detail-source" id="supplication-detail-source" hidden></p>
-              <p class="supplication-detail-note" id="supplication-detail-note" hidden></p>
+              <div class="sup-lower">
+                <div class="sup-note-block" id="supplication-note-block" hidden>
+                  <h4>A moment to reflect</h4>
+                  <p class="sup-note" id="supplication-detail-note"></p>
+                </div>
+                <div class="sup-meta" id="supplication-detail-meta">
+                  <span id="supplication-detail-source"></span>
+                  <span>NOCTURNE</span>
+                </div>
+              </div>
+              <div class="sup-footer">Return whenever you need<span>✦</span></div>
             </div>
           </div>
         </div>
@@ -929,9 +988,8 @@
             <div class="feature-icon" aria-hidden="true">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-                <line x1="16" y1="8" x2="2" y2="22" />
-                <line x1="17.5" y1="15" x2="9" y2="15" />
+                <path d="M14.5 18.2L12 20.5C8.1 17.3 4 13.7 4 9.1A4.4 4.4 0 0 1 12 6.5a4.4 4.4 0 0 1 8 2.6c0 1.6-.6 3.1-1.6 4.4" />
+                <path d="M19.8 11.6l1.7 1.7-5.8 5.8-2.4.7.7-2.4z" />
               </svg>
             </div>
             <span class="feature-number">SHAYARI · COLLECTION</span>
@@ -1000,7 +1058,14 @@
         Can't sleep?
       </a>
       <a href="#meditation">
-        <span aria-hidden="true">◎</span>
+        <span aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="5" />
+            <circle cx="12" cy="12" r="1.5" />
+          </svg>
+        </span>
         Meditate
       </a>
       <a href="#bonus">
@@ -1025,10 +1090,10 @@
       </a>
       <a href="#harf-e-dil">
         <span aria-hidden="true">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z" />
-            <line x1="16" y1="8" x2="2" y2="22" />
+            <path d="M14.5 18.2L12 20.5C8.1 17.3 4 13.7 4 9.1A4.4 4.4 0 0 1 12 6.5a4.4 4.4 0 0 1 8 2.6c0 1.6-.6 3.1-1.6 4.4" />
+            <path d="M19.8 11.6l1.7 1.7-5.8 5.8-2.4.7.7-2.4z" />
           </svg>
         </span>
         Harf-e-Dil

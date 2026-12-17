@@ -19,7 +19,6 @@
   var IMPACT_RATIO = 0.48;   // 48 % of linear dropFall keyframe = surface contact
   var MAX_COUNT    = 100;
   var TAP_SRC      = 'Sounds/Water sound.mp3';
-  var POOL_SIZE    = 6;
 
   /* ── State ──────────────────────────────────────────────────── */
   var _counts            = {};
@@ -28,8 +27,13 @@
   var _active            = null;
   var _hasStarted        = false;
   var _muted             = false;
-  var _audioPool         = [];
-  var _audioIdx          = 0;
+  var _audioCtx          = null;
+  var _audioGain         = null;
+  var _audioBuffer       = null;
+  var _bufferLoading     = false;
+  var _activeSource      = null;
+  var _fallbackAudio     = null;
+  var _audioUnlocked     = false;
   var _lastTapTime       = 0;
   var _lastImpactTime    = 0;
   var _inFlight          = 0;
@@ -89,27 +93,163 @@
     if (restDrop) restDrop.style.opacity = '';
   }
 
-  /* ── Audio Pool ─────────────────────────────────────────────── */
-  function initAudio() {
-    _audioPool = [];
-    for (var i = 0; i < POOL_SIZE; i++) {
+  /* ── Audio Engine (Web Audio API + Single HTMLAudioElement Fallback) ── */
+  function ensureAudioContext() {
+    if (_audioCtx) return _audioCtx;
+    var AudioCtx = root.AudioContext || root.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      _audioCtx = new AudioCtx();
+      _audioGain = _audioCtx.createGain();
+      _audioGain.gain.value = 0.9;
+      _audioGain.connect(_audioCtx.destination);
+    } catch (e) {
+      _audioCtx = null;
+      _audioGain = null;
+    }
+    return _audioCtx;
+  }
+
+  function loadAudioBuffer() {
+    var ctx = ensureAudioContext();
+    if (!ctx || _audioBuffer || _bufferLoading) return;
+    if (typeof root.fetch !== 'function') return;
+
+    _bufferLoading = true;
+    root.fetch(encodeURI(TAP_SRC))
+      .then(function (res) {
+        if (!res.ok) throw new Error('Audio fetch failed: ' + res.status);
+        return res.arrayBuffer();
+      })
+      .then(function (arrayBuf) {
+        return new Promise(function (resolve, reject) {
+          var p = ctx.decodeAudioData(arrayBuf, resolve, reject);
+          if (p && typeof p.then === 'function') {
+            p.then(resolve, reject);
+          }
+        });
+      })
+      .then(function (decoded) {
+        _audioBuffer = decoded;
+        _bufferLoading = false;
+      })
+      .catch(function () {
+        _bufferLoading = false;
+      });
+  }
+
+  function ensureFallbackAudio() {
+    if (_fallbackAudio || typeof Audio !== 'function') return _fallbackAudio;
+    try {
       var a = new Audio(TAP_SRC);
       a.preload = 'auto';
       a.volume = 0.9;
-      _audioPool.push(a);
+      _fallbackAudio = a;
+    } catch (e) {
+      _fallbackAudio = null;
+    }
+    return _fallbackAudio;
+  }
+
+  function initAudio() {
+    ensureAudioContext();
+    loadAudioBuffer();
+    ensureFallbackAudio();
+  }
+
+  function unlockAudio() {
+    var ctx = ensureAudioContext();
+    if (ctx) {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        ctx.resume().catch(function () {});
+      }
+      if (!_audioBuffer) {
+        loadAudioBuffer();
+      }
+    }
+
+    // Unlock the single fallback element on direct user gesture if Web Audio buffer isn't ready yet
+    if (!_audioBuffer && !_audioUnlocked) {
+      var a = ensureFallbackAudio();
+      if (a) {
+        try {
+          var prevVol = a.volume;
+          a.volume = 0;
+          var p = a.play();
+          if (p && typeof p.then === 'function') {
+            p.then(function () {
+              a.pause();
+              a.currentTime = 0;
+              a.volume = prevVol;
+              _audioUnlocked = true;
+            }).catch(function () {
+              a.volume = prevVol;
+            });
+          } else {
+            a.pause();
+            a.currentTime = 0;
+            a.volume = prevVol;
+            _audioUnlocked = true;
+          }
+        } catch (e) {
+          a.volume = 0.9;
+        }
+      }
     }
   }
 
-  function playTap() {
-    if (_muted || _audioPool.length === 0) return;
-    var a = _audioPool[_audioIdx];
-    _audioIdx = (_audioIdx + 1) % _audioPool.length;
+  function playFallbackTap() {
+    var a = ensureFallbackAudio();
+    if (!a) return;
     try {
+      if (a.readyState === 0 && typeof a.load === 'function') {
+        a.load();
+      }
       a.pause();
-      a.currentTime = 0;
+      if (a.readyState >= 1) {
+        a.currentTime = 0;
+      }
+      a.volume = 0.9;
       var p = a.play();
-      if (p && p.catch) p.catch(function () {});
+      if (p && typeof p.catch === 'function') {
+        p.catch(function () {
+          _audioUnlocked = false;
+        });
+      }
     } catch (e) {}
+  }
+
+  function playTap() {
+    if (_muted) return;
+
+    var ctx = _audioCtx;
+    if (ctx && _audioBuffer) {
+      try {
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          ctx.resume().catch(function () {});
+        }
+        if (_activeSource) {
+          try {
+            _activeSource.stop(0);
+            _activeSource.disconnect();
+          } catch (e) {}
+          _activeSource = null;
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = _audioBuffer;
+        src.connect(_audioGain || ctx.destination);
+        src.onended = function () {
+          if (_activeSource === src) _activeSource = null;
+        };
+        _activeSource = src;
+        src.start(0);
+        return;
+      } catch (e) {
+        _activeSource = null;
+      }
+    }
+
+    playFallbackTap();
   }
 
   /* ── Panel Toggle ───────────────────────────────────────────── */
@@ -371,6 +511,9 @@
     if (!_active) return;
     if (getCount() + _inFlight >= MAX_COUNT) return;
 
+    // Unlock/resume audio synchronously inside the user-gesture turn
+    unlockAudio();
+
     var now = Date.now();
     var dt  = _lastTapTime ? (now - _lastTapTime) : CYCLE_MS;
     _lastTapTime = now;
@@ -483,7 +626,12 @@
     }
 
     var startBtn = $('bonus-start-btn');
-    if (startBtn) startBtn.addEventListener('click', startBonus);
+    if (startBtn) {
+      startBtn.addEventListener('click', function () {
+        unlockAudio();
+        startBonus();
+      });
+    }
 
     var back = $('tasbeeh-back');
     if (back) back.addEventListener('click', showBonusSelect);
@@ -516,6 +664,22 @@
 
     var noBtn = $('tasbeeh-reset-no');
     if (noBtn) noBtn.addEventListener('click', hideResetConfirm);
+
+    function recoverAudioOnResume() {
+      if (document.visibilityState === 'hidden') return;
+      _audioUnlocked = false;
+      if (_audioCtx && _audioCtx.state === 'suspended' && typeof _audioCtx.resume === 'function') {
+        _audioCtx.resume().catch(function () {});
+      }
+      if (!_audioBuffer) {
+        loadAudioBuffer();
+      }
+    }
+
+    document.addEventListener('visibilitychange', recoverAudioOnResume);
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('pageshow', recoverAudioOnResume);
+    }
   }
 
   if (document.readyState === 'loading') {
