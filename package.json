@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "description": "For Sadaf — A Little Place of Peace",
   "scripts": {
-    "dev": "node server.js",
-    "start": "node server.js"
+    "dev": "node server.js"
   },
   "keywords": [
     "nocturne",
